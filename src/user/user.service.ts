@@ -2,6 +2,9 @@ import { Injectable, ConflictException, NotFoundException } from '@nestjs/common
 import { SupabaseService } from '../supabase/supabase.service';
 import { User, CreateUserData } from './interfaces/user.interface';
 
+/** The Supabase project is shared with other apps, so WhatsWeb tables carry the whatsweb_ prefix. */
+export const USERS_TABLE = 'whatsweb_users';
+
 @Injectable()
 export class UserService {
     constructor(private supabaseService: SupabaseService) { }
@@ -9,7 +12,7 @@ export class UserService {
     async create(userData: CreateUserData): Promise<User> {
         const { data, error } = await this.supabaseService
             .getClient()
-            .from('users')
+            .from(USERS_TABLE)
             .insert({
                 id: userData.id,
                 email: userData.email,
@@ -32,7 +35,7 @@ export class UserService {
     async findById(id: string): Promise<User | null> {
         const { data, error } = await this.supabaseService
             .getClient()
-            .from('users')
+            .from(USERS_TABLE)
             .select('*')
             .eq('id', id)
             .single();
@@ -47,7 +50,7 @@ export class UserService {
     async findByEmail(email: string): Promise<User | null> {
         const { data, error } = await this.supabaseService
             .getClient()
-            .from('users')
+            .from(USERS_TABLE)
             .select('*')
             .eq('email', email)
             .single();
@@ -62,7 +65,7 @@ export class UserService {
     async findByUsername(username: string): Promise<User | null> {
         const { data, error } = await this.supabaseService
             .getClient()
-            .from('users')
+            .from(USERS_TABLE)
             .select('*')
             .eq('username', username)
             .maybeSingle();
@@ -82,7 +85,7 @@ export class UserService {
 
         const { data, error } = await this.supabaseService
             .getClient()
-            .from('users')
+            .from(USERS_TABLE)
             .update(updateData)
             .eq('id', id)
             .select()

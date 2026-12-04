@@ -23,9 +23,12 @@ export class AuthService {
       throw new ConflictException('Username already taken');
     }
 
-    const { data, error } = await this.supabase.auth.signUp({
+    // Public sign-ups are off in the shared Supabase project, so accounts are created with the service key.
+    const { data, error } = await this.supabase.auth.admin.createUser({
       email,
       password,
+      email_confirm: true,
+      app_metadata: { app: 'whatsweb' },
     });
 
     if (error || !data.user) {

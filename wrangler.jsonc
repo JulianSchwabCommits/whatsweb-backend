@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "whatsweb-backend",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // No public URL: only the Pages project reaches this Worker, through a service binding.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    "DB_URL": "https://aqdykerhwsudcdzlkjbe.supabase.co/functions/v1/whatsweb-db",
+    "JWT_EXPIRATION": "1h"
+  },
+  // Secrets (wrangler secret put): JWT_SECRET, DB_SECRET
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "ChatHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ChatHub"] }],
+  // Per IP, for login and register
+  "ratelimits": [{ "name": "AUTH_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }]
+}
